@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Raspadinha da Matemática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{
+  --roxo:#6c3ce0; --roxo2:#8b5cf6; --azul:#2f6fe4; --amarelo:#ffc93c; --rosa:#ff5d8f;
+  --verde:#22c55e; --vermelho:#ef4444; --tinta:#1e1b4b; --fundo1:#fff7d6; --fundo2:#dff3ff;
+  --emoji:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Fredoka","Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--tinta);
+  background:linear-gradient(160deg,var(--fundo1),var(--fundo2));user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.emoji{font-family:var(--emoji);line-height:1}
+.tela{position:fixed;inset:0;display:none;flex-direction:column}
+.tela.ativa{display:flex}
+
+/* ============ MENU ============ */
+#menu{overflow-y:auto;align-items:center;padding:20px 18px 40px}
+.abas{display:flex;gap:10px;background:#fff;padding:8px;border-radius:999px;box-shadow:0 5px 0 rgba(0,0,0,.08);margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+.abas button{border-radius:999px;padding:12px 24px;font-size:clamp(16px,2vw,21px);font-weight:700;background:transparent;color:var(--roxo)}
+.abas button.sel{background:linear-gradient(90deg,var(--azul),var(--roxo));color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.menu-topo{text-align:center;margin-bottom:10px}
+.menu-topo h1{font-size:clamp(30px,5.6vw,60px);font-weight:700;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--azul),var(--roxo),var(--rosa));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
+.menu-topo p{font-size:clamp(16px,2.2vw,22px);opacity:.75}
+.menu-acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0 18px}
+.bt{border-radius:999px;padding:12px 22px;font-size:18px;font-weight:600;color:#fff;background:var(--roxo);
+  box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s}
+.bt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bt.amarelo{background:var(--amarelo);color:var(--tinta)}
+.bt.azul{background:var(--azul)}
+.bt.verde{background:var(--verde)}
+.bt.rosa{background:var(--rosa)}
+.bt.branco{background:#fff;color:var(--tinta)}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.qtd{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.08);font-weight:600}
+.qtd button{border-radius:999px;padding:8px 14px;font-size:16px;font-weight:600;background:#e8f0ff;color:var(--azul)}
+.qtd button.sel{background:var(--azul);color:#fff}
+.so-escrita{display:none}
+body.escrita .so-escrita{display:flex}
+.secao{width:100%;max-width:1150px;margin-top:10px}
+.secao h2{font-size:24px;margin:8px 4px 12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.cartao{background:#fff;border-radius:22px;padding:16px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.08);
+  border:3px solid transparent;transition:transform .12s,border-color .12s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cartao:hover{transform:translateY(-3px);border-color:var(--azul)}
+.cartao .ic{font-size:40px}
+.cartao b{font-size:20px}
+.cartao small{font-size:14px;opacity:.65}
+
+/* ============ JOGO ============ */
+#jogo{padding:10px;gap:10px}
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barra .bt{padding:10px 16px;font-size:17px}
+.pilula{background:#fff;border-radius:999px;padding:9px 18px;font-weight:600;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.08);white-space:nowrap}
+.tema-nome{flex:1;text-align:center;font-weight:700;font-size:clamp(18px,2.4vw,28px);
+  background:#fff;border:3px solid #d6e4ff;border-radius:999px;padding:6px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palco{flex:1;position:relative;border-radius:28px;overflow:hidden;border:6px solid var(--amarelo);
+  background:radial-gradient(circle at 50% 40%,#ffffff,#fff6dc 70%);box-shadow:0 10px 0 rgba(0,0,0,.08)}
+.conta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.conta .txt{display:inline-block;text-align:center;font-weight:700;line-height:1.1;white-space:nowrap}
+.conta.longo .txt{white-space:normal;width:90%;line-height:1.25}
+.l1{font-size:.42em;color:var(--azul);display:block;margin-bottom:.08em}
+.l2{font-size:.5em;color:var(--azul)}
+.n1{color:var(--tinta)} .n2{color:var(--azul)} .op{color:var(--rosa)} .q{color:var(--vermelho)} .q.ok{color:var(--verde)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.7em;margin:0 .1em}
+.fr span:first-child{border-bottom:.08em solid currentColor;padding:0 .12em .04em}
+.fr span:last-child{padding-top:.04em}
+.fig{width:2.6em;height:2.6em;vertical-align:middle}
+.rel{width:2.8em;height:2.8em;vertical-align:middle}
+.grade-emo{display:inline-grid;grid-template-columns:repeat(5,1em);gap:.12em;font-size:.55em;vertical-align:middle;font-family:var(--emoji);line-height:1}
+.din{display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin:0 .06em;vertical-align:middle;color:#1e1b4b;font-family:inherit}
+.nota{width:2.4em;height:1.2em;border-radius:.15em;font-size:.48em;border:.07em solid rgba(0,0,0,.25);box-shadow:inset 0 0 0 .12em rgba(255,255,255,.45)}
+.moeda{width:1.35em;height:1.35em;border-radius:50%;font-size:.48em;background:radial-gradient(circle at 35% 35%,#fff3b0,#d4a017);border:.07em solid #a67c00}
+#raspa{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .6s}
+#raspa.some{opacity:0;pointer-events:none}
+.rodape{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.rodape .bt{font-size:18px;padding:12px 18px}
+#btVer{font-size:22px;padding:14px 28px;background:var(--verde)}
+#btVer:disabled{background:#b9c2cf;box-shadow:none;opacity:1}
+#btVer.pulsa{animation:pulsa 1s infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ============ MODAIS ============ */
+.sobre{position:fixed;inset:0;background:rgba(30,27,75,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+.sobre.ativa{display:flex}
+.caixa{background:#fff;border-radius:28px;padding:22px;width:min(1100px,100%);max-height:100%;overflow:auto;text-align:center;
+  border:6px solid var(--azul);box-shadow:0 14px 0 rgba(0,0,0,.15);animation:entra .25s}
+@keyframes entra{from{transform:scale(.9);opacity:0}}
+.caixa h3{font-size:clamp(22px,3.2vw,36px);margin-bottom:6px}
+.mini{font-size:clamp(30px,5.4vw,58px);font-weight:700;margin-bottom:12px;line-height:1.15}
+.mini.longo{font-size:clamp(18px,2.6vw,28px);max-width:900px;margin-left:auto;margin-right:auto}
+.mini .l1{display:inline;margin-right:.2em}
+.opcoes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:700px){.opcoes{grid-template-columns:repeat(2,1fr)!important}}
+.opc{background:#eef5ff;border:5px solid #cfe0ff;border-radius:24px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(46px,8.5vw,110px);font-weight:700;color:var(--tinta);transition:transform .12s;max-height:32vh;margin:auto;width:100%}
+.opc:hover{transform:scale(1.04)}
+.opcoes.nomes .opc{font-size:clamp(18px,2.4vw,32px);padding:8px;line-height:1.15;aspect-ratio:auto;min-height:clamp(110px,22vh,200px)}
+.seq-l{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.seq-l div{min-width:110px;padding:10px;border-radius:16px;border:4px solid #cfe0ff;font-size:40px;font-weight:700;background:#f7faff}
+.seq-l div.vazio{border-color:var(--amarelo);background:#fff6cc}
+.seq-l small{display:block;font-size:15px;color:var(--azul);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips span{background:#eef5ff;border-radius:10px;padding:4px 10px;font-size:17px;font-weight:600}
+.chips span.dest{background:#fff6cc;outline:3px solid var(--amarelo)}
+.opcoes.peq .opc{font-size:clamp(28px,4.6vw,60px)}
+.opc.certo{background:#dcfce7;border-color:var(--verde);color:#15803d}
+.opc.errado{background:#fee2e2;border-color:var(--vermelho);animation:treme .4s}
+@keyframes treme{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.msg{font-size:clamp(22px,3vw,34px);font-weight:700;margin-top:14px;min-height:1.3em}
+.msg.ok{color:var(--verde)} .msg.no{color:var(--vermelho)}
+.soma{font-size:clamp(22px,3.4vw,40px);font-weight:700;color:var(--roxo);margin-top:8px;min-height:1.2em}
+.botoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+/* desenhos */
+.grupos{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:10px 0;align-items:center}
+.grupo{border:4px dashed #bcd2ff;border-radius:20px;padding:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:260px;background:#f7faff}
+.grupo.dest{background:#fff6cc;border-color:var(--amarelo)}
+.grupo .emoji,.grupos>.emoji{font-size:clamp(24px,3.6vw,40px)}
+.grupo-n{width:100%;font-weight:700;color:var(--azul);font-size:18px}
+.risc{position:relative;display:inline-block;font-size:clamp(24px,3.6vw,40px)}
+.risc .emoji{opacity:.3}
+.risc::after{content:"✖";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--vermelho);font-size:1.2em;font-weight:700}
+.mais{font-size:44px;font-weight:700;color:var(--rosa)}
+.dica{font-size:clamp(20px,2.6vw,30px);font-weight:600;line-height:1.5}
+.dz{display:inline-flex;flex-direction:column;gap:2px;margin:0 4px;vertical-align:bottom}
+.dz i,.un i{display:block;width:22px;height:18px;background:#4ade80;border:2px solid #15803d;border-radius:3px}
+.un{display:inline-flex;flex-wrap:wrap;gap:3px;max-width:80px;vertical-align:bottom;margin-left:10px}
+.un i{background:#fde047;border-color:#ca8a04}
+.linha-num{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.linha-num div{min-width:90px;padding:10px;border-radius:16px;border:4px solid #cfe0ff;font-size:40px;font-weight:700}
+.linha-num small{display:block;font-size:16px;color:var(--azul)}
+
+/* ============ DIGITAR ============ */
+#mDig .caixa{width:min(900px,100%);display:flex;flex-direction:column;gap:12px}
+.visor{min-height:clamp(80px,15vh,140px);border:4px dashed #c7d6ff;border-radius:22px;background:#f5f8ff;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(56px,11vh,110px);font-weight:700;letter-spacing:.06em}
+.visor .vazio{opacity:.3;font-size:.35em;letter-spacing:0}
+.visor .cursor{display:inline-block;width:.07em;height:.85em;background:var(--azul);margin-left:.05em;animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+.numeros{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tecla{min-height:clamp(54px,9.5vh,88px);border-radius:18px;background:#eef2ff;color:var(--tinta);font-size:clamp(30px,6vh,52px);font-weight:700;box-shadow:0 4px 0 #c7d2fe}
+.tecla:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d2fe}
+.tecla.ex{background:#fff4d6;box-shadow:0 4px 0 #f5d27a}
+.tecla.fun{background:#ffe4ec;box-shadow:0 4px 0 #fbb6c9;font-size:22px}
+.resultado{display:none;flex-direction:column;align-items:center;gap:6px}
+.resultado.ativo{display:flex}
+.res-lin{font-size:clamp(20px,3vw,32px);font-weight:600}
+.res-num{font-size:clamp(40px,8vh,84px);font-weight:700;line-height:1.15}
+.res-num.longo{font-size:clamp(18px,2.6vw,28px);max-width:820px}
+.res-cri{font-size:clamp(44px,9vh,90px);font-weight:700;color:#7c3aed;background:#f5f3ff;border-radius:18px;padding:0 24px}
+
+/* ============ LOUSA ============ */
+#mLousa{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;background:#24463a}
+#mLousa.ativa{display:flex}
+.lousa-barra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#173027;flex-wrap:wrap;justify-content:center}
+.lousa-barra .bt{padding:9px 14px;font-size:16px}
+.pergunta-l{background:#fff;border-radius:14px;padding:6px 14px;font-weight:700;font-size:26px;max-width:46vw;line-height:1.15}
+.pergunta-l.longo{font-size:13px}
+.cor{width:40px;height:40px;border-radius:50%;border:4px solid transparent;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.cor.sel{border-color:#fff}
+.esp-t{width:44px;height:44px;border-radius:12px;background:#2d5546;display:flex;align-items:center;justify-content:center}
+.esp-t.sel{background:#4c8a72}
+.esp-t i{display:block;background:#fff;border-radius:50%}
+.sep{width:2px;height:36px;background:rgba(255,255,255,.2)}
+.quadro{flex:1;position:relative;border:12px solid #8a5a2b;border-radius:10px;margin:8px;background-color:#2c5a48;box-shadow:inset 0 0 60px rgba(0,0,0,.35)}
+#lousaCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.lousa-res{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:24px;padding:14px 22px;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;min-width:min(620px,92vw);max-width:94vw;border:5px solid var(--amarelo)}
+.lousa-res.ativo{display:block;animation:entra .25s}
+
+.ajuda{text-align:left;font-size:clamp(17px,2vw,21px);line-height:1.5}
+.ajuda li{margin:8px 0 8px 22px}
+.ajuda h4{margin:14px 0 4px;font-size:1.15em}
+.fim .grande{font-size:clamp(70px,12vw,130px)}
+.fim p{font-size:clamp(20px,2.6vw,30px);margin:8px 0 12px}
+.registro{display:none;margin-top:10px}
+.registro.ativo{display:block}
+.registro h4{font-size:22px;margin-bottom:8px}
+.reg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.reg{border:3px solid #e7defe;border-radius:16px;padding:8px;background:#faf8ff}
+.reg .a{font-weight:700;font-size:17px}
+.reg .c{font-size:26px;font-weight:700;color:#7c3aed;min-height:1.2em}
+.reg img{width:100%;border-radius:10px;display:block}
+.reg.ok{border-color:#86efac;background:#f0fdf4}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+
+<!-- ================= MENU ================= -->
+<section id="menu" class="tela ativa">
+  <div class="abas">
+    <button id="abaL" class="sel" onclick="trocarModo('escolher')">🎯 Escolher a resposta</button>
+    <button id="abaE" onclick="trocarModo('escrita')">✍️ Escrever a resposta</button>
+  </div>
+  <div class="menu-topo">
+    <h1>✨ Raspadinha da Matemática ✨</h1>
+    <p id="subtitulo">Raspe, pense e escolha a resposta certa!</p>
+  </div>
+  <div class="menu-acoes">
+    <button class="bt amarelo" onclick="abrir('mAjuda')">❓ Como jogar</button>
+    <button class="bt azul" onclick="telaCheia()">⛶ Tela cheia</button>
+    <div class="qtd">Cartas:
+      <button data-q="10">10</button><button data-q="20" class="sel">20</button><button data-q="0">Todas</button>
+    </div>
+    <div class="qtd so-escrita">Escrever:
+      <button data-e="teclado" class="sel">🔢 Digitar</button><button data-e="lousa">🖍️ Lousa</button>
+    </div>
+  </div>
+  <div id="secoes" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+</section>
+
+<!-- ================= JOGO ================= -->
+<section id="jogo" class="tela">
+  <div class="barra">
+    <button class="bt branco" onclick="irMenu()">🏠 Menu</button>
+    <div class="tema-nome" id="temaNome"></div>
+    <div class="pilula" id="progresso"></div>
+    <div class="pilula" id="placar">⭐ 0</div>
+    <button class="bt azul" onclick="telaCheia()" title="Tela cheia">⛶</button>
+  </div>
+  <div class="palco" id="palco">
+    <div class="conta" id="contaBox"><span class="txt" id="txt"></span></div>
+    <canvas id="raspa"></canvas>
+  </div>
+  <div class="rodape">
+    <button class="bt azul" onclick="falar(atual().fala,true)">🔊 Ouvir</button>
+    <button class="bt branco" id="btSom" onclick="trocarSom()">🔈 Som da raspagem: ligado</button>
+    <button class="bt branco" onclick="novaRaspa()">🔄 Raspar de novo</button>
+    <button class="bt branco" id="btVoz" onclick="trocarVoz()">🗣️ Voz: ligada</button>
+    <button class="bt rosa" id="btDes" onclick="verDesenhos()" disabled>💡 Ajuda</button>
+    <button class="bt" id="btVer" disabled onclick="acaoPrincipal()">🎯 Responder</button>
+  </div>
+</section>
+
+<!-- ================= ESCOLHER ================= -->
+<div class="sobre" id="mResp">
+  <div class="caixa">
+    <h3>Qual é a resposta?</h3>
+    <div class="mini" id="mini"></div>
+    <div class="opcoes" id="opcoes"></div>
+    <div class="msg" id="msg"></div>
+    <div class="soma" id="soma"></div>
+    <div class="botoes">
+      <button class="bt rosa" id="btDes2" onclick="verDesenhos()">💡 Ajuda</button>
+      <button class="bt branco" onclick="fechar('mResp')">⬅️ Voltar</button>
+      <button class="bt verde" id="btProx" onclick="proxima()" style="display:none;font-size:24px">Próxima ➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AJUDA (desenhos) ================= -->
+<div class="sobre" id="mDes" style="z-index:30">
+  <div class="caixa">
+    <h3 id="desTit">💡 Ajuda</h3>
+    <div id="desCorpo"></div>
+    <div class="botoes"><button class="bt" onclick="fechar('mDes')">Entendi! 👍</button></div>
+  </div>
+</div>
+
+<!-- ================= DIGITAR ================= -->
+<div class="sobre" id="mDig">
+  <div class="caixa">
+    <div class="mini" id="digConta" style="margin:0"></div>
+    <div class="visor" id="visor"></div>
+    <div class="numeros" id="numeros"></div>
+    <div class="resultado" id="digRes"></div>
+    <div class="botoes" id="digBotoes">
+      <button class="bt branco" onclick="fechar('mDig')">⬅️ Voltar</button>
+      <button class="bt rosa" id="btDes3" onclick="verDesenhos()">💡 Ajuda</button>
+      <button class="bt amarelo" onclick="fechar('mDig');abrirLousa()">🖍️ Escrever na lousa</button>
+      <button class="bt verde" onclick="prontoDigitar()" style="font-size:22px;padding:12px 30px">✅ Pronto!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOUSA ================= -->
+<div id="mLousa">
+  <div class="lousa-barra">
+    <span class="pergunta-l" id="lousaConta"></span>
+    <button class="bt azul" onclick="falar(atual().fala,true)">🔊</button>
+    <button class="bt rosa" id="btDes4" onclick="verDesenhos()">💡</button>
+    <div class="sep"></div>
+    <button class="cor sel" data-c="#ffffff" style="background:#ffffff"></button>
+    <button class="cor" data-c="#ffe066" style="background:#ffe066"></button>
+    <button class="cor" data-c="#ff9ec4" style="background:#ff9ec4"></button>
+    <button class="cor" data-c="#8fd3ff" style="background:#8fd3ff"></button>
+    <button class="cor" data-c="#a6f4a6" style="background:#a6f4a6"></button>
+    <div class="sep"></div>
+    <button class="esp-t" data-w="6"><i style="width:8px;height:8px"></i></button>
+    <button class="esp-t sel" data-w="12"><i style="width:14px;height:14px"></i></button>
+    <button class="esp-t" data-w="22"><i style="width:22px;height:22px"></i></button>
+    <div class="sep"></div>
+    <button class="bt branco" id="btBorr" onclick="borracha()">🧽 Borracha</button>
+    <button class="bt branco" onclick="desfazer()">↩️ Desfazer</button>
+    <button class="bt branco" onclick="limparLousa()">🗑️ Limpar</button>
+    <div class="sep"></div>
+    <button class="bt amarelo" onclick="fecharLousa();abrirDigitar()">🔢 Digitar</button>
+    <button class="bt branco" onclick="fecharLousa()">⬅️ Voltar</button>
+    <button class="bt verde" onclick="prontoLousa()" style="font-size:19px">✅ Pronto!</button>
+  </div>
+  <div class="quadro" id="quadro">
+    <canvas id="lousaCv"></canvas>
+    <div class="lousa-res" id="lousaRes"></div>
+  </div>
+</div>
+
+<!-- ================= COMO JOGAR ================= -->
+<div class="sobre" id="mAjuda">
+  <div class="caixa">
+    <h3>❓ Como jogar</h3>
+    <div class="ajuda">
+      <h4>🎯 Escolher a resposta</h4>
+      <ol>
+        <li><b>Escolha</b> o tema: números, nome dos números, adição, subtração, multiplicação, divisão, frações, dinheiro, horas ou situações-problema.</li>
+        <li><b>Raspe</b> a área prateada até aparecer a conta ou a pergunta.</li>
+        <li><b>Pense</b> na resposta. Se precisar, toque em <b>💡 Ajuda</b> para ver desenhos ou uma dica.</li>
+        <li>Toque em <b>🎯 Responder</b> e escolha a resposta certa. Acertou de primeira? Ganha ⭐!</li>
+      </ol>
+      <h4>✍️ Escrever a resposta</h4>
+      <ol>
+        <li>Raspe, pense e toque em <b>✍️ Escrever</b>.</li>
+        <li>Escreva a resposta <b>🔢 digitando</b> no teclado grande ou <b>🖍️ na lousa</b> com o dedo.</li>
+        <li>Em <b>Nome dos números</b>, aparece um teclado de <b>letras</b> para escrever o nome (ex.: QUARENTA E NOVE).</li>
+        <li>No teclado aparecem também <b>/</b> (frações), <b>:</b> (horas) e <b>&gt; &lt; =</b> (comparar), quando o tema precisa.</li>
+        <li>Toque em <b>✅ Pronto!</b> para ver a resposta e comparar. Na lousa, quem confere é a professora, com <b>⭐ Acertei!</b>.</li>
+        <li>No final aparecem <b>todas as respostas da criança</b>.</li>
+      </ol>
+      <h4>🔘 Botões</h4>
+      <ol>
+        <li><b>🔊 Ouvir</b> lê a conta ou o problema em voz alta. <b>🔄 Raspar de novo</b> cobre tudo outra vez.</li>
+        <li><b>🗣️ Voz</b> liga ou desliga a voz que fala sozinha durante o jogo (o <b>🔊 Ouvir</b> continua funcionando quando você toca nele).</li>
+      </ol>
+    </div>
+    <div class="botoes"><button class="bt" onclick="fechar('mAjuda')">Entendi! 👍</button></div>
+  </div>
+</div>
+
+<!-- ================= FIM ================= -->
+<div class="sobre" id="mFim">
+  <div class="caixa fim">
+    <div class="grande emoji">🏆</div>
+    <h3>Parabéns!</h3>
+    <p id="fimTxt"></p>
+    <div class="botoes">
+      <button class="bt" onclick="fechar('mFim');iniciar(ultimo)">🔁 Jogar de novo</button>
+      <button class="bt amarelo" onclick="fechar('mFim');irMenu()">🏠 Menu</button>
+    </div>
+    <div class="registro" id="registro">
+      <h4>📋 Respostas da criança</h4>
+      <div class="reg-grade" id="regGrade"></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="confete"></canvas>
+
+<script>
+/* =====================================================================
+   AJUDANTES
+   ===================================================================== */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const escolha=a=>a[Math.floor(Math.random()*a.length)];
+const embaralhar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const EMO=['🍎','🍓','⭐','🐞','🍪','🌸','🐟','🎈','🍋','🚗','🦋','🧁'];
+const EXT=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
+const DEN={2:'meio',3:'terço',4:'quarto',5:'quinto',6:'sexto',7:'sétimo',8:'oitavo'};
+const nomeFrac=(n,d)=>`${EXT[n]} ${DEN[d]}${n>1?'s':''}`;
+const fracHtml=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const Q='§';
+const emos=(e,n,cls='')=>Array.from({length:n},()=>cls==='risc'?`<span class="risc"><span class="emoji">${e}</span></span>`:`<span class="emoji ${cls}">${e}</span>`).join('');
+
+/* distratores numéricos */
+function distNum(r,extra=[]){
+  const c=new Set();
+  [...extra,r+1,r-1,r+2,r-2,r+10,r-10,r+5].forEach(x=>{if(Number.isInteger(x)&&x>=0&&x!==r)c.add(x);});
+  const l=embaralhar([...c]).slice(0,3);let k=3;while(l.length<3){if(!l.includes(r+k))l.push(r+k);k++;}
+  return l.map(String);
+}
+/* cria item com valores padrão */
+function mk(o){
+  o.r=String(o.r);
+  o.rHtml=o.rHtml||o.r;
+  o.aceita=o.aceita||[o.r];
+  o.teclas=o.teclas||'num';
+  o.fmt=o.fmt||(x=>x);
+  o.falaResp=o.falaResp||`${o.fala} é igual a ${o.r}`;
+  o.gerOps=o.gerOps||(()=>distNum(+o.r));
+  return o;
+}
+function unicos(fn,qt=30,tent=400){const m=new Map();for(let i=0;i<tent&&m.size<qt;i++){const it=fn();if(it&&!m.has(it.chave))m.set(it.chave,it);}return [...m.values()];}
+
+/* ---------- desenhos de ajuda ---------- */
+const desSoma=(a,b,e)=>`<div class="grupos"><div class="grupo">${emos(e,a)}</div><span class="mais">+</span><div class="grupo">${emos(e,b)}</div></div><div class="dica">Junte e conte tudo!</div>`;
+const desSub=(a,b,e)=>`<div class="grupos"><div class="grupo" style="max-width:420px">${emos(e,a-b)}${emos(e,b,'risc')}</div></div><div class="dica">Tinha ${a}. Tiramos ${b} (os riscados). Conte os que sobraram!</div>`;
+function desGrupos(g,n,e,titulo,dest=0){let h='<div class="grupos">';for(let i=0;i<g;i++)h+=`<div class="grupo ${i<dest?'dest':''}"><div class="grupo-n">${titulo} ${i+1}</div>${emos(e,n)}</div>`;return h+'</div>';}
+function desDezenas(n){const t=Math.floor(n/10),u=n%10;let h='<div style="margin:12px 0">';for(let i=0;i<t;i++)h+=`<span class="dz">${'<i></i>'.repeat(10)}</span>`;h+=`<span class="un">${'<i></i>'.repeat(u)}</span></div>`;
+  return h+`<div class="dica">🟩 Cada barra verde é uma <b>dezena</b> (10). 🟨 Cada quadradinho amarelo é uma <b>unidade</b> (1).</div>`;}
+
+/* ---------- figuras ---------- */
+function figFracao(n,d){
+  const tipo=(n+d)%2?'pizza':'barra';
+  if(tipo==='barra'){let s='';const w=100/d;for(let i=0;i<d;i++)s+=`<rect x="${i*w}" y="30" width="${w}" height="40" fill="${i<n?'#ff9ec4':'#ffffff'}" stroke="#1e1b4b" stroke-width="1.6"/>`;
+    return `<svg class="fig" viewBox="-2 0 104 100">${s}</svg>`;}
+  let s='';for(let i=0;i<d;i++){const a0=-Math.PI/2+i*2*Math.PI/d,a1=a0+2*Math.PI/d;
+    const x0=50+46*Math.cos(a0),y0=50+46*Math.sin(a0),x1=50+46*Math.cos(a1),y1=50+46*Math.sin(a1);
+    s+=`<path d="M50,50 L${x0.toFixed(2)},${y0.toFixed(2)} A46,46 0 ${d===1?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${i<n?'#ffb347':'#fff7e0'}" stroke="#7c4a12" stroke-width="1.6"/>`;}
+  return `<svg class="fig" viewBox="0 0 100 100">${s}</svg>`;
+}
+function relogio(h,m){
+  const ah=((h%12)+m/60)*30*Math.PI/180,am=m*6*Math.PI/180;let nums='';
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;nums+=`<text x="${(50+36*Math.sin(a)).toFixed(1)}" y="${(50-36*Math.cos(a)+4).toFixed(1)}" font-size="11" text-anchor="middle" font-weight="700" fill="#1e1b4b" font-family="Fredoka,sans-serif">${i}</text>`;}
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?44:41;nums+=`<line x1="${(50+46*Math.sin(a)).toFixed(1)}" y1="${(50-46*Math.cos(a)).toFixed(1)}" x2="${(50+r1*Math.sin(a)).toFixed(1)}" y2="${(50-r1*Math.cos(a)).toFixed(1)}" stroke="#1e1b4b" stroke-width="${i%5?.6:1.4}"/>`;}
+  return `<svg class="rel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#2f6fe4" stroke-width="3.5"/>${nums}
+    <line x1="50" y1="50" x2="${(50+22*Math.sin(ah)).toFixed(1)}" y2="${(50-22*Math.cos(ah)).toFixed(1)}" stroke="#1e1b4b" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="50" x2="${(50+34*Math.sin(am)).toFixed(1)}" y2="${(50-34*Math.cos(am)).toFixed(1)}" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="3" fill="#1e1b4b"/></svg>`;
+}
+const COR_NOTA={2:'#9ec9e8',5:'#c8a8e0',10:'#f28b82',20:'#ffe066',50:'#f4b183',100:'#8fb8f0'};
+const dinHtml=v=>v===1?`<span class="din moeda">R$1</span>`:`<span class="din nota" style="background:${COR_NOTA[v]}">R$${v}</span>`;
+
+/* =====================================================================
+   GERADORES DE CONTAS
+   ===================================================================== */
+const linha=(a,s,b)=>`<span class="n1">${a}</span> <span class="op">${s}</span> <span class="n2">${b}</span> <span class="op">=</span> ${Q}`;
+
+function adicao(lim){return ()=>{let a,b;
+  if(lim===10){a=rnd(1,9);b=rnd(1,10-a);}
+  else if(lim===20){const s=rnd(11,20);a=rnd(Math.max(2,s-12),Math.min(s-2,15));b=s-a;}
+  else{a=rnd(10,79);b=rnd(2,Math.min(40,99-a));}
+  const r=a+b,e=escolha(EMO);
+  const des=lim<=20?()=>desSoma(a,b,e):()=>{const ta=a-a%10,tb=b-b%10;return `<div class="dica">Separe <b>dezenas</b> e <b>unidades</b>:<br>${ta} + ${tb} = ${ta+tb}<br>${a%10} + ${b%10} = ${a%10+b%10}<br>Agora junte: ${ta+tb} + ${a%10+b%10} = ?</div>`;};
+  return mk({chave:`${a}+${b}`,html:linha(a,'+',b),simples:`${a} + ${b}`,r,fala:`${a} mais ${b}`,desenho:des});};}
+function subtracao(lim){return ()=>{let a,b;
+  if(lim===10){a=rnd(2,10);b=rnd(1,a-1);}
+  else if(lim===20){a=rnd(11,20);b=rnd(2,Math.min(12,a-1));}
+  else{a=rnd(21,99);const ta=Math.floor(a/10),ua=a%10;b=rnd(0,ta-1)*10+rnd(0,ua);if(b<2)b=10;}
+  const r=a-b,e=escolha(EMO);
+  const des=lim<=20?()=>desSub(a,b,e):()=>{const ta=a-a%10,tb=b-b%10;return `<div class="dica">Separe <b>dezenas</b> e <b>unidades</b>:<br>${ta} − ${tb} = ${ta-tb}<br>${a%10} − ${b%10} = ${a%10-b%10}<br>Agora junte: ${ta-tb} + ${a%10-b%10} = ?</div>`;};
+  return mk({chave:`${a}-${b}`,html:linha(a,'−',b),simples:`${a} − ${b}`,r,fala:`${a} menos ${b}`,desenho:des});};}
+
+function multItem(a,b,tipo){
+  const r=a*b,e=EMO[(a*7+b)%EMO.length];
+  const pre=tipo==='dobro'?'O DOBRO DE':tipo==='triplo'?'O TRIPLO DE':'';
+  const html=pre?`<span class="l1">${pre}</span><span class="n1">${b}</span> <span class="op">=</span> ${Q}`:linha(a,'×',b);
+  const fala=tipo==='dobro'?`o dobro de ${b}`:tipo==='triplo'?`o triplo de ${b}`:`${a} vezes ${b}`;
+  return mk({chave:tipo+a+'x'+b,html,simples:pre?`${pre[2]==='D'?'Dobro':'Triplo'} de ${b}`:`${a} × ${b}`,r,fala,
+    extra:a>1?Array(a).fill(b).join(' + ')+' = '+r:'',
+    gerOps:()=>distNum(r,[r+b,r-b,a+b]),
+    desenho:()=>`<div class="dica">${a} ${a>1?'grupos':'grupo'} de ${b}</div>`+desGrupos(a,b,e,'Grupo')+`<div class="dica">Conte todos os desenhos!</div>`});
+}
+function divItem(t,b,tipo){
+  const r=t/b,e=EMO[(t+b)%EMO.length];
+  const pre=tipo==='metade'?'A METADE DE':tipo==='terca'?'A TERÇA PARTE DE':'';
+  const html=pre?`<span class="l1">${pre}</span><span class="n1">${t}</span> <span class="op">=</span> ${Q}`:linha(t,'÷',b);
+  const fala=tipo==='metade'?`a metade de ${t}`:tipo==='terca'?`a terça parte de ${t}`:`${t} dividido por ${b}`;
+  return mk({chave:tipo+t+'/'+b,html,simples:pre?`${tipo==='metade'?'Metade':'Terça parte'} de ${t}`:`${t} ÷ ${b}`,r,fala,
+    extra:`${b} × ${r} = ${t}`,gerOps:()=>distNum(r,[r*2,b,r+b]),
+    desenho:()=>`<div class="dica">Divida ${t} em ${b} grupos iguais:</div>`+desGrupos(b,r,e,'Grupo')+`<div class="dica">Quantos ficaram em cada grupo?</div>`});
+}
+function fracFigura(n,d){
+  const r=`${n}/${d}`;
+  return mk({chave:'ff'+r,html:`${figFracao(n,d)} <span class="op">=</span> ${Q}`,simples:`Figura ${r}`,r,rHtml:fracHtml(n,d),teclas:'frac',
+    fmt:x=>{const[a,b]=x.split('/');return fracHtml(a,b);},
+    fala:'Que fração da figura está pintada?',falaResp:`${nomeFrac(n,d)}`,
+    gerOps:()=>{const c=new Set();[[d-n,d],[n,d+1],[n+1,d],[n-1,d],[d,n],[n,d-1]].forEach(([a,b])=>{if(a>0&&b>1&&b<=9&&!(a===n&&b===d))c.add(`${a}/${b}`);});while(c.size<3){const b=rnd(2,8),a=rnd(1,b-1);if(!(a===n&&b===d))c.add(`${a}/${b}`);}return embaralhar([...c]).slice(0,3);},
+    desenho:()=>`<div class="grupos">${figFracao(n,d).replace('class="fig"','style="width:220px;height:220px"')}</div><div class="dica">Embaixo vai o número de <b>partes iguais</b> da figura.<br>Em cima vai o número de partes <b>pintadas</b>.</div>`});
+}
+function fracQtd(n,d,t){
+  const r=t/d*n,e=EMO[(t+d)%EMO.length];
+  return mk({chave:`fq${n}/${d}de${t}`,html:`${fracHtml(n,d)} <span class="l2">DE</span> <span class="n2">${t}</span> <span class="op">=</span> ${Q}`,
+    simples:`${n}/${d} de ${t}`,r,fala:`${nomeFrac(n,d)} de ${t}`,gerOps:()=>distNum(r,[t/d,t-r,r+t/d]),
+    desenho:()=>`<div class="dica">Divida ${t} em ${d} grupos iguais e pegue ${n} ${n>1?'grupos':'grupo'} (os amarelos):</div>`+desGrupos(d,t/d,e,'Parte',n)});
+}
+function horaItem(h,m){
+  const mm=m?'30':'00',r=`${h}:${mm}`;
+  const ac=[r,`${h}h${m?'30':''}`];if(h<10)ac.push(`0${h}:${mm}`);if(!m)ac.push(String(h));
+  const prox=h%12+1,ant=(h+10)%12+1;
+  return mk({chave:'h'+r,html:`${relogio(h,m)} <span class="op">=</span> ${Q}`,simples:`Relógio ${r}`,r,aceita:ac,teclas:'hora',
+    fala:'Que horas são?',falaResp:m?`${h===1?'uma':h===2?'duas':h} e meia`:(h===1?'é uma hora':`são ${h===2?'duas':h} horas`),
+    gerOps:()=>embaralhar([`${prox}:${mm}`,`${ant}:${mm}`,`${h}:${m?'00':'30'}`]),
+    desenho:()=>`<div class="grupos">${relogio(h,m).replace('class="rel"','style="width:230px;height:230px"')}</div><div class="dica">O ponteiro <b>pequeno (preto)</b> mostra as <b>horas</b>.<br>O ponteiro <b>grande (vermelho)</b> mostra os <b>minutos</b>:<br>no 12 = em ponto (:00) &nbsp;•&nbsp; no 6 = e meia (:30)</div>`});
+}
+function dinheiroItem(){
+  const vals=[1,2,5,10,20,50];const k=rnd(2,4);let l=[];for(let i=0;i<k;i++)l.push(escolha(vals));
+  l.sort((a,b)=>b-a);const r=l.reduce((a,b)=>a+b,0);if(r>100)return null;
+  return mk({chave:'d'+l.join(','),html:`${l.map(dinHtml).join('')} <span class="op">=</span> <span class="l2">R$</span> ${Q}`,simples:`R$ ${l.join(' + ')}`,r,
+    fala:'Quanto dinheiro tem aqui?',falaResp:`${r} reais`,gerOps:()=>distNum(r,[r+1,r-1,r+5,r-5]),
+    desenho:()=>`<div class="grupos" style="font-size:70px">${l.map(dinHtml).join('')}</div><div class="dica">Some os valores: ${l.map(v=>'R$ '+v).join(' + ')} = ?</div>`});
+}
+function contagemItem(n){
+  const e=escolha(EMO);
+  return mk({chave:'c'+n,html:contagemHtml(n,e),
+    simples:`Contar ${n} ${e}`,r:n,fala:'Quantos tem? Conte!',falaResp:n===1?'é um':`são ${n}`,desenho:null});
+}
+function antSuc(n,ant){
+  const r=ant?n-1:n+1;
+  return mk({chave:(ant?'a':'s')+n,html:`<span class="l1">${ant?'ANTECESSOR':'SUCESSOR'} DE</span><span class="n1">${n}</span> <span class="op">=</span> ${Q}`,
+    simples:`${ant?'Antecessor':'Sucessor'} de ${n}`,r,fala:`${ant?'o antecessor':'o sucessor'} de ${n}`,gerOps:()=>distNum(r,[ant?n+1:n-1,n,r+10,r-10]),
+    desenho:()=>`<div class="linha-num"><div><small>antecessor</small>?</div><div style="border-color:var(--amarelo);background:#fff6cc"><small>número</small>${n}</div><div><small>sucessor</small>?</div></div><div class="dica">⬅️ <b>Antecessor</b> é o número que vem <b>antes</b> (um a menos).<br>➡️ <b>Sucessor</b> é o número que vem <b>depois</b> (um a mais).</div>`});
+}
+function compItem(){
+  const a=rnd(0,99);const b=Math.random()<.2?a:rnd(0,99);const r=a>b?'>':a<b?'<':'=';
+  const nome={'>':'maior que','<':'menor que','=':'igual a'};
+  return mk({chave:`cmp${a}_${b}`,html:`<span class="n1">${a}</span> ${Q} <span class="n2">${b}</span>`,simples:`${a} ? ${b}`,r,teclas:'sym',
+    fala:`${a} é maior, menor ou igual a ${b}?`,falaResp:`${a} é ${nome[r]} ${b}`,gerOps:()=>['>','<','='].filter(x=>x!==r),
+    desenho:()=>`<div class="dica" style="font-size:clamp(22px,3vw,34px)"><span class="emoji" style="font-size:70px">🐊</span><br>O jacaré abre a boca para o número <b>MAIOR</b>!<br><b>&gt;</b> maior que &nbsp;•&nbsp; <b>&lt;</b> menor que &nbsp;•&nbsp; <b>=</b> igual a</div>`});
+}
+function dezItem(n,tipo){
+  const t=Math.floor(n/10),u=n%10;let html,r,fala,simples;
+  if(tipo==='d'){html=`<span class="n1">${n}</span> <span class="l2">TEM</span> ${Q} <span class="l2">DEZENAS</span>`;r=t;fala=`${n} tem quantas dezenas?`;simples=`Dezenas de ${n}`;}
+  else if(tipo==='u'){html=`<span class="n1">${n}</span> <span class="l2">TEM</span> ${Q} <span class="l2">UNIDADES</span>`;r=u;fala=`${n} tem quantas unidades soltas?`;simples=`Unidades de ${n}`;}
+  else{html=`<span class="n1">${t}</span> <span class="l2">DEZENAS E</span> <span class="n2">${u}</span> <span class="l2">UNIDADES</span> <span class="op">=</span> ${Q}`;r=n;fala=`${t} dezenas e ${u} unidades formam qual número?`;simples=`${t} dezenas e ${u} unidades`;}
+  return mk({chave:tipo+n,html,simples,r,fala,falaResp:`a resposta é ${r}`,gerOps:()=>tipo==='c'?distNum(r,[u*10+t,r+10,r-10]):distNum(r,[tipo==='d'?u:t,r+1,r-1]),desenho:()=>desDezenas(n)});
+}
+
+/* ---------- nome dos números ---------- */
+const UNI=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DEZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+function extenso(n){if(n===100)return 'cem';if(n<20)return UNI[n];const t=Math.floor(n/10),u=n%10;return u?`${DEZ[t]} e ${UNI[u]}`:DEZ[t];}
+const EXTU=n=>extenso(n).toUpperCase();
+function desNomes(n){
+  let h='<div class="dica">As dezenas:</div><div class="chips">';
+  for(let t=1;t<=9;t++)h+=`<span class="${n>=20&&Math.floor(n/10)===t?'dest':''}">${t*10} = ${t===1?'DEZ':DEZ[t].toUpperCase()}</span>`;
+  h+='</div><div class="dica">Os números de 1 a 19:</div><div class="chips">';
+  for(let u=1;u<20;u++)h+=`<span class="${(n<20?n===u:n%10===u)?'dest':''}">${u} = ${UNI[u].toUpperCase()}</span>`;
+  h+='</div>';
+  if(n>20&&n%10&&n<100)h+=`<div class="dica">Junte com <b>E</b>: dezena + <b>E</b> + unidade</div>`;
+  return h;
+}
+function numParaNome(n){
+  const r=EXTU(n),ac=[r];if(n===14)ac.push('QUATORZE');
+  return mk({chave:'nn'+n,html:`<span class="l1">O NOME DO NÚMERO</span><span class="n1">${n}</span> <span class="op">=</span> ${Q}`,
+    simples:`Nome do ${n}`,r,aceita:ac,teclas:'letras',fala:`Qual é o nome do número ${n}?`,falaResp:extenso(n),
+    gerOps:()=>{const c=new Set();const sw=n>=10&&n<100&&n%10?(n%10)*10+Math.floor(n/10):-1;
+      [sw,n+1,n-1,n+10,n-10,n+2,n-2].forEach(x=>{if(x>=1&&x<=100&&x!==n)c.add(EXTU(x));});return embaralhar([...c]).slice(0,3);},
+    desenho:()=>desNomes(n)});
+}
+function nomeParaNum(n){
+  return mk({chave:'np'+n,html:`<span class="n1">${EXTU(n)}</span> <span class="op">=</span> ${Q}`,simples:EXTU(n),r:n,
+    fala:extenso(n),falaResp:`${extenso(n)} é o número ${n}`,
+    gerOps:()=>distNum(n,[n>=10&&n<100&&n%10?(n%10)*10+Math.floor(n/10):n+1,n+10,n-10]),desenho:()=>desNomes(n)});
+}
+function sequencia(){
+  const t=rnd(1,10)*10;let ini=t-rnd(1,3);if(ini+3>100)ini=97;
+  const nums=[ini,ini+1,ini+2,ini+3],vaz=rnd(1,3),r=nums[vaz];
+  const html=nums.map((x,i)=>i===vaz?Q:`<span class="${i%2?'n2':'n1'}">${x}</span>`).join('<span class="op">, </span>');
+  const fala=nums.map((x,i)=>i===vaz?'qual número?':extenso(x)).join(', ');
+  return mk({chave:'sq'+ini+'_'+vaz,html,simples:nums.map((x,i)=>i===vaz?'?':x).join(', '),r,fala,
+    falaResp:nums.map(extenso).join(', '),gerOps:()=>distNum(r,[r+10,r-10,r+9,r-9,t+10]),
+    desenho:()=>`<div class="seq-l">${nums.map((x,i)=>i===vaz?'<div class="vazio">?<small>qual é?</small></div>':`<div>${x}<small>${EXTU(x)}</small></div>`).join('')}</div>
+      <div class="dica">Depois do <b>9</b> começa uma <b>nova dezena</b>!<br>Ex.: ...47, 48, 49 → <b>50</b> → 51...<br>QUARENTA E NOVE → <b>CINQUENTA</b> → CINQUENTA E UM</div>`});
+}
+
+/* ---------- situações-problema ---------- */
+const NOMES=[['ANA','f'],['BIA','f'],['CLARA','f'],['MARIA','f'],['LUCAS','m'],['PEDRO','m'],['DAVI','m'],['JOÃO','m']];
+const OBJ=[{n:'MAÇÃS',e:'🍎',g:'f'},{n:'BALÕES',e:'🎈',g:'m'},{n:'BISCOITOS',e:'🍪',g:'m'},{n:'FLORES',e:'🌸',g:'f'},{n:'CARRINHOS',e:'🚗',g:'m'},{n:'BALAS',e:'🍬',g:'f'},{n:'LÁPIS',e:'✏️',g:'m'},{n:'BOLAS',e:'⚽',g:'f'}];
+function problema(op){
+  const [N,gn]=escolha(NOMES),o=escolha(OBJ),Q2=o.g==='f'?'QUANTAS':'QUANTOS',ELE=gn==='f'?'ELA':'ELE';let txt,r,des,a,b;
+  if(op==='+'){a=rnd(2,9);b=rnd(2,9);r=a+b;txt=`${N} TINHA ${a} ${o.n} ${o.e}. GANHOU MAIS ${b}. ${Q2} ${o.n} ${ELE} TEM AGORA?`;des=()=>desSoma(a,b,o.e);}
+  else if(op==='-'){a=rnd(5,15);b=rnd(1,a-1);r=a-b;const am=Math.random()<.5?'UMA AMIGA':'UM AMIGO';txt=`${N} TINHA ${a} ${o.n} ${o.e}. DEU ${b} PARA ${am}. ${Q2} ${o.n} SOBRARAM?`;des=()=>desSub(a,b,o.e);}
+  else if(op==='x'){a=rnd(2,5);b=rnd(2,5);r=a*b;txt=`${N} TEM ${a} CAIXAS. EM CADA CAIXA HÁ ${b} ${o.n} ${o.e}. ${Q2} ${o.n} ${ELE} TEM AO TODO?`;des=()=>desGrupos(a,b,o.e,'Caixa');}
+  else{a=rnd(2,5);b=rnd(2,5);r=b;txt=`${N} VAI DIVIDIR ${a*b} ${o.n} ${o.e} IGUALMENTE ENTRE ${a} AMIGOS. ${Q2} ${o.n} CADA AMIGO VAI GANHAR?`;des=()=>`<div class="dica">Divida ${a*b} em ${a} grupos iguais:</div>`+desGrupos(a,b,o.e,'Amigo');}
+  return mk({chave:op+txt,longo:true,html:`${txt}<br><span class="op">=</span> ${Q}`,simples:txt.replace(/[^\p{L}\p{N}\s.,?!-]/gu,'').trim(),r,
+    fala:txt.replace(/[^\p{L}\p{N}\s.,?!-]/gu,'').toLowerCase(),falaResp:`a resposta é ${r}`,desenho:des});
+}
+
+/* =====================================================================
+   TEMAS
+   ===================================================================== */
+const um10=[1,2,3,4,5,6,7,8,9,10];
+const SECOES=[
+ {tit:'🔢 Números',temas:[
+  {id:'cont',nome:'Contagem',ic:'🍎',sub:'Quantos tem? (1 a 20)',gera:()=>Array.from({length:20},(_,i)=>contagemItem(i+1))},
+  {id:'antsuc',nome:'Antecessor e sucessor',ic:'↔️',sub:'O número que vem antes e depois',gera:()=>unicos(()=>antSuc(rnd(2,99),Math.random()<.5))},
+  {id:'comp',nome:'Maior, menor ou igual',ic:'🐊',sub:'Comparar com > < =',gera:()=>unicos(compItem)},
+  {id:'dez',nome:'Dezenas e unidades',ic:'🟩',sub:'Valor posicional até 99',gera:()=>unicos(()=>dezItem(rnd(11,99),escolha(['d','u','c'])))},
+ ]},
+ {tit:'🔤 Nome dos números',temas:[
+  {id:'nome20',nome:'Nome dos números até 20',ic:'🔤',sub:'Ex.: 15 = QUINZE',gera:()=>Array.from({length:20},(_,i)=>numParaNome(i+1))},
+  {id:'nome100',nome:'Nome dos números até 100',ic:'💬',sub:'Ex.: 49 = QUARENTA E NOVE',gera:()=>unicos(()=>numParaNome(rnd(21,100)))},
+  {id:'nomenum',nome:'Do nome ao número',ic:'🔢',sub:'Ex.: CINQUENTA E UM = 51',gera:()=>unicos(()=>nomeParaNum(rnd(1,100)))},
+  {id:'seq',nome:'Sequência e virada da dezena',ic:'🪜',sub:'Ex.: 48, 49, 50, ?',gera:()=>unicos(sequencia)},
+ ]},
+ {tit:'➕ Adição',temas:[
+  {id:'a10',nome:'Adição até 10',ic:'➕',sub:'Ex.: 3 + 4',gera:()=>unicos(adicao(10))},
+  {id:'a20',nome:'Adição até 20',ic:'➕',sub:'Ex.: 8 + 7',gera:()=>unicos(adicao(20))},
+  {id:'a100',nome:'Adição até 100',ic:'💯',sub:'Ex.: 23 + 14',gera:()=>unicos(adicao(100))},
+ ]},
+ {tit:'➖ Subtração',temas:[
+  {id:'s10',nome:'Subtração até 10',ic:'➖',sub:'Ex.: 9 − 4',gera:()=>unicos(subtracao(10))},
+  {id:'s20',nome:'Subtração até 20',ic:'➖',sub:'Ex.: 15 − 6',gera:()=>unicos(subtracao(20))},
+  {id:'s100',nome:'Subtração até 100',ic:'💯',sub:'Ex.: 47 − 13',gera:()=>unicos(subtracao(100))},
+ ]},
+ {tit:'✖️ Multiplicação',temas:[
+  {id:'dobro',nome:'Dobro',ic:'2️⃣',sub:'O dobro de 1 até 10',gera:()=>um10.map(n=>multItem(2,n,'dobro'))},
+  {id:'triplo',nome:'Triplo',ic:'3️⃣',sub:'O triplo de 1 até 10',gera:()=>um10.map(n=>multItem(3,n,'triplo'))},
+  {id:'dt',nome:'Dobro e triplo',ic:'🔀',sub:'Os dois misturados',gera:()=>[...um10.map(n=>multItem(2,n,'dobro')),...um10.map(n=>multItem(3,n,'triplo'))]},
+  ...[1,2,3,4,5].map(t=>({id:'t'+t,nome:'Tabuada do '+t,ic:['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣'][t-1],sub:`${t} × 1 até ${t} × 10`,gera:()=>um10.map(b=>multItem(t,b,'mult'))})),
+  {id:'tmix',nome:'Tabuadas misturadas',ic:'🎲',sub:'Do 1 ao 5, tudo junto',gera:()=>[1,2,3,4,5].flatMap(a=>um10.map(b=>multItem(a,b,'mult')))},
+ ]},
+ {tit:'➗ Divisão',temas:[
+  {id:'metade',nome:'Metade',ic:'🍰',sub:'A metade de 2 até 20',gera:()=>um10.map(r=>divItem(2*r,2,'metade'))},
+  {id:'terca',nome:'Terça parte',ic:'🍕',sub:'A terça parte de 3 até 30',gera:()=>um10.map(r=>divItem(3*r,3,'terca'))},
+  ...[2,3,4,5].map(b=>({id:'d'+b,nome:'Divisão por '+b,ic:'➗',sub:`${b} ÷ ${b} até ${b*10} ÷ ${b}`,gera:()=>um10.map(r=>divItem(b*r,b,'div'))})),
+  {id:'dmix',nome:'Divisão misturada',ic:'🎲',sub:'Por 2, 3, 4 e 5',gera:()=>[2,3,4,5].flatMap(b=>um10.map(r=>divItem(b*r,b,'div')))},
+ ]},
+ {tit:'🍕 Frações',temas:[
+  {id:'ffig',nome:'Fração da figura',ic:'🍕',sub:'Que parte está pintada?',gera:()=>{const l=[];for(let d=2;d<=8;d++)for(let n=1;n<d;n++)l.push(fracFigura(n,d));return l;}},
+  {id:'fqtd',nome:'Fração de quantidade',ic:'🍬',sub:'Ex.: 1/2 de 8',gera:()=>unicos(()=>{const d=rnd(2,5);return fracQtd(rnd(1,d-1),d,d*rnd(1,5));},25)},
+ ]},
+ {tit:'💰 Dinheiro e horas',temas:[
+  {id:'din',nome:'Dinheiro',ic:'💰',sub:'Quanto dinheiro tem?',gera:()=>unicos(dinheiroItem)},
+  {id:'horas',nome:'Horas',ic:'🕐',sub:'Horas exatas e meias horas',gera:()=>{const l=[];for(let h=1;h<=12;h++)for(const m of [0,30])l.push(horaItem(h,m));return l;}},
+ ]},
+ {tit:'🧩 Situações-problema',temas:[
+  {id:'pas',nome:'Problemas de + e −',ic:'🧺',sub:'Ganhar, juntar, perder, sobrar',gera:()=>unicos(()=>problema(escolha(['+','-'])),20)},
+  {id:'pmd',nome:'Problemas de × e ÷',ic:'📦',sub:'Caixas, grupos e divisões',gera:()=>unicos(()=>problema(escolha(['x','/'])),20)},
+  {id:'ptodos',nome:'Problemas misturados',ic:'🎲',sub:'As quatro operações',gera:()=>unicos(()=>problema(escolha(['+','-','x','/'])),20)},
+ ]},
+];
+const TEMAS=SECOES.flatMap(s=>s.temas);
+
+/* contagem: grade de emojis */
+function contagemHtml(n,e){return `<span class="grade-emo">${Array(n).fill(`<span>${e}</span>`).join('')}</span> <span class="op">=</span> ${Q}`;}
+SECOES[0].temas[0].gera=()=>Array.from({length:20},(_,i)=>{const it=contagemItem(i+1);const e=escolha(EMO);it.html=contagemHtml(i+1,e);it.simples=`Contar ${i+1} ${e}`;return it;});
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+let QTD=20,MODO='escolher',ENTRADA='teclado';
+document.querySelectorAll('.qtd button[data-q]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.qtd button[data-q]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');QTD=+b.dataset.q;});
+document.querySelectorAll('.qtd button[data-e]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.qtd button[data-e]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ENTRADA=b.dataset.e;});
+function trocarModo(m){
+  MODO=m;document.body.classList.toggle('escrita',m==='escrita');
+  abaL.classList.toggle('sel',m==='escolher');abaE.classList.toggle('sel',m==='escrita');
+  subtitulo.textContent=m==='escolher'?'Raspe, pense e escolha a resposta certa!':'Raspe, pense e escreva a resposta!';
+}
+SECOES.forEach(s=>{
+  const sec=document.createElement('div');sec.className='secao';sec.innerHTML=`<h2>${s.tit}</h2><div class="grade"></div>`;
+  s.temas.forEach(t=>{const c=document.createElement('button');c.className='cartao';
+    c.innerHTML=`<span class="ic emoji">${t.ic}</span><b>${t.nome}</b><small>${t.sub}</small>`;c.onclick=()=>iniciar(t.id);sec.lastChild.appendChild(c);});
+  secoes.appendChild(sec);
+});
+function abrir(id){document.getElementById(id).classList.add('ativa');}
+function fechar(id){document.getElementById(id).classList.remove('ativa');}
+function telaCheia(){const d=document;if(!d.fullscreenElement&&!d.webkitFullscreenElement){(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d);}}
+function entrarTelaCheia(){try{const e=document.documentElement;if(!document.fullscreenElement){const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+
+/* =====================================================================
+   JOGO
+   ===================================================================== */
+let tema=null,fila=[],pos=0,pontos=0,ultimo=null,tentou=false,registro=[],respondido=false,pontuados={};
+function atual(){return fila[pos];}
+const comQ=(it,resp)=>it.html.replace(Q,resp===undefined?'<span class="q">?</span>':`<span class="q ok">${resp}</span>`);
+
+function iniciar(id){
+  tema=TEMAS.find(t=>t.id===id);ultimo=id;
+  ['mResp','mDig','mFim','mDes'].forEach(fechar);fecharLousa();
+  const itens=tema.gera();
+  fila=QTD?embaralhar(itens).slice(0,QTD):embaralhar(itens);
+  pos=0;pontos=0;registro=[];pontuados={};
+  temaNome.textContent=(MODO==='escrita'?'✍️ ':'🎯 ')+tema.nome;
+  btVer.innerHTML=MODO==='escrita'?'✍️ Escrever':'🎯 Responder';
+  menu.classList.remove('ativa');jogo.classList.add('ativa');
+  entrarTelaCheia();
+  setTimeout(mostrar,60);
+}
+function irMenu(){pararFala();jogo.classList.remove('ativa');menu.classList.add('ativa');['mResp','mDig','mDes'].forEach(fechar);fecharLousa();}
+
+function mostrar(){
+  novaRaspa(); // cobre a carta ANTES de trocar o conteúdo (sem flash)
+  const it=atual();tentou=false;respondido=false;
+  progresso.textContent=`${it.longo?'Problema':'Conta'} ${pos+1} de ${fila.length}`;
+  placar.textContent='⭐ '+pontos;
+  contaBox.classList.toggle('longo',!!it.longo);
+  txt.innerHTML=comQ(it);
+  ['btDes','btDes2','btDes3','btDes4'].forEach(b=>document.getElementById(b).style.display=it.desenho?'':'none');
+  ajustarTexto();
+}
+function ajustarTexto(){
+  const W=palco.clientWidth,H=palco.clientHeight,it=atual();if(!it)return;
+  if(it.longo){let f=Math.min(H*0.16,W*0.06);txt.style.fontSize=f+'px';
+    while(f>14&&(txt.scrollHeight>H*0.88||txt.scrollWidth>W*0.92)){f*=0.93;txt.style.fontSize=f+'px';}return;}
+  txt.style.fontSize='100px';
+  const w=txt.scrollWidth||1,h=txt.scrollHeight||1;
+  txt.style.fontSize=Math.min(100*(W*0.86)/w,100*(H*0.72)/h)+'px';
+}
+
+/* =====================================================================
+   RASPADINHA
+   ===================================================================== */
+const cv=document.getElementById('raspa'),ctx=cv.getContext('2d');
+let raspando=false,ultimoPt=null,grade=null,GX=48,GY=30,revelado=false;
+const EMOJI_FONT=getComputedStyle(document.documentElement).getPropertyValue('--emoji');
+function novaRaspa(){
+  revelado=false;
+  cv.style.transition='none';cv.classList.remove('some');void cv.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='';}));
+  const dpr=Math.min(window.devicePixelRatio||1,2),W=palco.clientWidth,H=palco.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#b8bec8');g.addColorStop(.25,'#eef1f5');g.addColorStop(.5,'#a9b0bb');g.addColorStop(.75,'#e3e7ec');g.addColorStop(1,'#9fa7b3');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<W*H/90;i++){ctx.fillStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?255:95},${Math.random()<.5?255:110},${Math.random()*.25})`;ctx.fillRect(Math.random()*W,Math.random()*H,2,2);}
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  for(let k=0;k<6;k++){ctx.save();ctx.translate(Math.random()*W,Math.random()*H);ctx.rotate(-.6);ctx.fillRect(-W,0,W*2,Math.random()*30+8);ctx.restore();}
+  const fs=Math.max(28,Math.min(W*0.08,H*0.14));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=`700 ${fs}px Fredoka, "Baloo 2", system-ui, sans-serif`;
+  ctx.fillStyle='rgba(30,70,160,.85)';ctx.fillText('RASPE AQUI',W/2,H/2);
+  const larg=ctx.measureText('RASPE AQUI').width;
+  ctx.font=`${fs*0.85}px ${EMOJI_FONT}`;
+  ctx.fillText('✨',W/2-larg/2-fs*0.75,H/2);ctx.fillText('✨',W/2+larg/2+fs*0.75,H/2);
+  ctx.font=`500 ${Math.max(16,fs*0.36)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillStyle='rgba(40,40,70,.7)';ctx.fillText('Passe o dedo ou o mouse para descobrir a pergunta',W/2,H/2+fs*0.95);
+  grade=new Uint8Array(GX*GY);
+  btVer.disabled=true;btDes.disabled=true;btVer.classList.remove('pulsa');
+}
+function raio(){return Math.max(28,Math.min(palco.clientWidth,palco.clientHeight)*0.075);}
+function pt(e,el){const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function marcar(x,y,r){
+  const W=palco.clientWidth,H=palco.clientHeight,cw=W/GX,ch=H/GY;
+  const x0=Math.max(0,((x-r)/cw)|0),x1=Math.min(GX-1,((x+r)/cw)|0),y0=Math.max(0,((y-r)/ch)|0),y1=Math.min(GY-1,((y+r)/ch)|0);
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const cx=(i+.5)*cw,cy=(j+.5)*ch;if((cx-x)**2+(cy-y)**2<=r*r)grade[j*GX+i]=1;}
+}
+function traco(a,b){
+  const r=raio();ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=r*2;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+  const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/(r/2)));
+  for(let k=0;k<=n;k++)marcar(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n,r);
+  return d;
+}
+function porcentagem(){let s=0;for(let i=0;i<grade.length;i++)s+=grade[i];return s/grade.length;}
+cv.addEventListener('pointerdown',e=>{if(revelado)return;raspando=true;cv.setPointerCapture(e.pointerId);ultimoPt=pt(e,cv);traco(ultimoPt,ultimoPt);somRaspa(true,.5);});
+cv.addEventListener('pointermove',e=>{
+  if(!raspando)return;const p=pt(e,cv);const d=traco(ultimoPt,p);ultimoPt=p;somRaspa(true,Math.min(1,d/25));
+  const pc=porcentagem();if(pc>0.3&&btVer.disabled){btVer.disabled=false;btDes.disabled=false;}if(pc>0.62)revelar();
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{raspando=false;somRaspa(false);}));
+function revelar(){
+  if(revelado)return;revelado=true;raspando=false;somRaspa(false);
+  cv.classList.add('some');btVer.disabled=false;btDes.disabled=false;btVer.classList.add('pulsa');plim();
+}
+function acaoPrincipal(){if(MODO==='escrita'){ENTRADA==='lousa'?abrirLousa():abrirDigitar();}else verOpcoes();}
+
+/* =====================================================================
+   AJUDA
+   ===================================================================== */
+function verDesenhos(){
+  const it=atual();if(!it.desenho)return;
+  desTit.innerHTML='💡 Ajuda';
+  desCorpo.innerHTML=it.desenho();
+  abrir('mDes');
+}
+
+/* =====================================================================
+   ESCOLHER A RESPOSTA
+   ===================================================================== */
+function verOpcoes(){
+  const it=atual();
+  mini.className='mini'+(it.longo?' longo':'');mini.innerHTML=comQ(it);
+  msg.textContent='';msg.className='msg';soma.textContent='';
+  btProx.style.display='none';respondido=false;
+  opcoes.innerHTML='';
+  const lista=embaralhar([it.r,...it.gerOps().slice(0,3)]);
+  opcoes.style.gridTemplateColumns=`repeat(${lista.length},1fr)`;
+  opcoes.classList.toggle('nomes',it.teclas==='letras');
+  opcoes.classList.toggle('peq',it.teclas!=='letras'&&lista.some(v=>v.length>3&&it.teclas!=='frac'));
+  lista.forEach(v=>{const b=document.createElement('button');b.className='opc';b.innerHTML=it.fmt(v);b.onclick=()=>responder(b,v===it.r);opcoes.appendChild(b);});
+  abrir('mResp');
+}
+function responder(b,ok){
+  if(respondido)return;const it=atual();
+  if(ok){
+    respondido=true;b.classList.add('certo');if(!tentou)pontos++;placar.textContent='⭐ '+pontos;
+    mini.innerHTML=comQ(it,it.rHtml);
+    msg.textContent=['Muito bem! 🎉','Isso aí! 🌟','Parabéns! 👏','Você acertou! 🥳'][Math.random()*4|0];msg.className='msg ok';
+    soma.textContent=it.extra||'';
+    somAcerto();confete();falarDepois(it.falaResp,350);
+    btProx.textContent=pos+1<fila.length?'Próxima ➡️':'Terminar 🏁';btProx.style.display='';
+  }else{
+    tentou=true;b.classList.remove('errado');void b.offsetWidth;b.classList.add('errado');
+    msg.textContent='Ops! Pense de novo'+(it.desenho?' ou toque em 💡 Ajuda':'')+' 💪';msg.className='msg no';somErro();
+  }
+}
+function proxima(){
+  pararFala();['mResp','mDig','mDes'].forEach(fechar);fecharLousa();pos++;
+  if(pos>=fila.length)return terminar();
+  mostrar();
+}
+function terminar(){
+  const n=fila.length,estrelas='⭐'.repeat(pontos>=n*.9?3:pontos>=n*.6?2:1);
+  if(MODO==='escrita'){
+    fimTxt.innerHTML=`Respostas certas: <b>${pontos}</b> de <b>${n}</b>!<br><span class="emoji" style="font-size:44px">${estrelas}</span>`;
+    regGrade.innerHTML='';
+    fila.forEach((it,i)=>{
+      const r=registro[i];const d=document.createElement('div');d.className='reg'+(r&&r.ok?' ok':'');
+      const resp=it.teclas==='sym'?it.simples.replace('?',it.r):`${it.simples} = ${it.r}`;
+      d.innerHTML=`<div class="a">${resp}</div>`+(!r?'<div class="c" style="opacity:.4">—</div>':r.tipo==='img'?`<img src="${r.valor}" alt="resposta na lousa">`:`<div class="c">${r.valor}</div>`);
+      regGrade.appendChild(d);
+    });
+    registroEl.classList.add('ativo');
+  }else{
+    fimTxt.innerHTML=`Você acertou de primeira <b>${pontos}</b> de <b>${n}</b>!<br><span class="emoji" style="font-size:44px">${estrelas}</span>`;
+    registroEl.classList.remove('ativo');
+  }
+  abrir('mFim');confete(260);somAcerto();
+}
+const registroEl=document.getElementById('registro');
+
+/* =====================================================================
+   ESCREVER – digitar
+   ===================================================================== */
+let texto='',digFinal=false;
+function montarNumeros(tipo){
+  numeros.innerHTML='';
+  if(tipo==='letras'){const L='ABCDEFGHIJKLMNOPQRSTUVWXYZÇÊ'.split('');numeros.style.gridTemplateColumns='repeat(7,1fr)';
+    L.forEach(n=>{const b=document.createElement('button');b.className='tecla'+(/[ÇÊ]/.test(n)?' ex':'');b.style.fontSize='clamp(22px,4.2vh,40px)';b.textContent=n;b.onclick=()=>digita(n);numeros.appendChild(b);});
+    const e=document.createElement('button');e.className='tecla fun';e.style.gridColumn='span 4';e.textContent='espaço';e.onclick=()=>digita(' ');numeros.appendChild(e);
+    const a=document.createElement('button');a.className='tecla fun';a.style.gridColumn='span 3';a.textContent='⌫ apagar';a.onclick=apaga;numeros.appendChild(a);return;}
+  const teclas=tipo==='sym'?['>','<','=']:['1','2','3','4','5','6','7','8','9','0',...(tipo==='frac'?['/']:tipo==='hora'?[':']:[])];
+  numeros.style.gridTemplateColumns=tipo==='sym'?'repeat(3,1fr)':'repeat(6,1fr)';
+  teclas.forEach(n=>{const b=document.createElement('button');b.className='tecla'+(/[0-9]/.test(n)?'':' ex');b.textContent=n;b.onclick=()=>digita(n);numeros.appendChild(b);});
+  const a=document.createElement('button');a.className='tecla fun';a.style.gridColumn=tipo==='sym'?'span 3':(teclas.length===11?'span 1':'span 2');a.textContent='⌫ apagar';a.onclick=apaga;numeros.appendChild(a);
+}
+function desenhaVisor(){visor.style.fontSize=atual().teclas==='letras'?'clamp(26px,5.5vh,56px)':'';visor.innerHTML=texto?`${texto}<span class="cursor"></span>`:`<span class="vazio">toque nas teclas</span><span class="cursor"></span>`;}
+function digita(c){if(digFinal||texto.length>=(atual().teclas==='letras'?24:6))return;if(atual().teclas==='sym')texto=c;else texto+=c;somTecla();desenhaVisor();}
+function apaga(){if(digFinal)return;texto=texto.slice(0,-1);somTecla();desenhaVisor();}
+function abrirDigitar(){
+  const it=atual();
+  digConta.className='mini'+(it.longo?' longo':'');digConta.innerHTML=comQ(it);
+  texto='';digFinal=false;montarNumeros(it.teclas);desenhaVisor();
+  numeros.style.display='';digBotoes.style.display='';visor.style.display='';digRes.classList.remove('ativo');
+  abrir('mDig');
+}
+document.addEventListener('keydown',e=>{
+  if(!mDig.classList.contains('ativa')||digFinal)return;const t=atual().teclas;
+  if(t!=='sym'&&/^[0-9]$/.test(e.key)){e.preventDefault();digita(e.key);}
+  else if(t==='frac'&&e.key==='/'){e.preventDefault();digita('/');}
+  else if(t==='hora'&&e.key===':'){e.preventDefault();digita(':');}
+  else if(t==='sym'&&/^[<>=]$/.test(e.key)){e.preventDefault();digita(e.key);}
+  else if(t==='letras'&&/^[\p{L} ]$/u.test(e.key)){e.preventDefault();digita(e.key.toUpperCase());}
+  else if(e.key==='Backspace'){e.preventDefault();apaga();}
+  else if(e.key==='Enter'){e.preventDefault();prontoDigitar();}
+});
+const normal=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'').toLowerCase().replace(/^0+(?=\d)/,'');
+function prontoDigitar(){
+  if(!texto){visor.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return;}
+  const it=atual();digFinal=true;
+  const ok=it.aceita.some(a=>normal(a)===normal(texto));
+  registro[pos]={tipo:'txt',valor:texto,ok};
+  numeros.style.display='none';digBotoes.style.display='none';visor.style.display='none';
+  resultado(digRes,ok,`<div class="res-lin">Você escreveu:</div><div class="res-cri">${texto}</div>`,`<button class="bt branco" onclick="abrirDigitar()">✏️ Tentar de novo</button>`);
+  digRes.classList.add('ativo');
+}
+function resultado(el,ok,blocoCrianca,btRefazer){
+  const it=atual();
+  if(ok){if(!tentou&&!pontuados[pos]){pontos++;pontuados[pos]=1;}placar.textContent='⭐ '+pontos;somAcerto();confete();}else{tentou=true;plim();}
+  falarDepois(it.falaResp,350);
+  el.innerHTML=`${blocoCrianca}
+    <div class="res-lin">${ok?'🎉 Isso mesmo! Muito bem!':'A resposta é:'}</div>
+    <div class="res-num${it.longo?' longo':''}">${comQ(it,it.rHtml)}</div>
+    <div class="soma">${it.extra||''}</div>
+    ${ok?'':'<div class="res-lin" style="opacity:.75;font-size:.9em">Boa tentativa! 💜 Compare a sua resposta.</div>'}
+    <div class="botoes">${btRefazer}
+      ${el.id==='lousaRes'?`<button class="bt amarelo" onclick="marcarCerto(this)">⭐ Acertei!</button>`:''}
+      <button class="bt verde" onclick="proxima()" style="font-size:22px">${pos+1>=fila.length?'Terminar 🏁':'Próxima ➡️'}</button>
+    </div>`;
+}
+
+/* =====================================================================
+   ESCREVER – lousa
+   ===================================================================== */
+const lcv=document.getElementById('lousaCv'),lctx=lcv.getContext('2d');
+let corGiz='#ffffff',espessura=12,apagando=false,desenhando=false,lp=null,pilha=[],lousaFinal=false;
+document.querySelectorAll('.cor').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cor').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');corGiz=b.dataset.c;apagando=false;btBorr.classList.add('branco');btBorr.classList.remove('amarelo');});
+document.querySelectorAll('.esp-t').forEach(b=>b.onclick=()=>{document.querySelectorAll('.esp-t').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');espessura=+b.dataset.w;});
+function borracha(){apagando=!apagando;btBorr.classList.toggle('amarelo',apagando);btBorr.classList.toggle('branco',!apagando);}
+function abrirLousa(){
+  const it=atual();
+  lousaConta.className='pergunta-l'+(it.longo?' longo':'');lousaConta.innerHTML=comQ(it);
+  mLousa.classList.add('ativa');lousaFinal=false;lousaRes.classList.remove('ativo');
+  requestAnimationFrame(()=>{tamanhoLousa();limparLousa();});
+}
+function fecharLousa(){mLousa.classList.remove('ativa');}
+function tamanhoLousa(){const d=Math.min(window.devicePixelRatio||1,2);lcv.width=lcv.clientWidth*d;lcv.height=lcv.clientHeight*d;lctx.setTransform(d,0,0,d,0,0);}
+function limparLousa(){lctx.clearRect(0,0,lcv.width,lcv.height);pilha=[];if(lousaFinal){lousaFinal=false;lousaRes.classList.remove('ativo');}}
+function guardar(){try{pilha.push(lctx.getImageData(0,0,lcv.width,lcv.height));if(pilha.length>15)pilha.shift();}catch(e){}}
+function desfazer(){if(pilha.length)lctx.putImageData(pilha.pop(),0,0);}
+function giz(a,b){
+  lctx.globalCompositeOperation=apagando?'destination-out':'source-over';
+  lctx.strokeStyle=corGiz;lctx.lineWidth=apagando?espessura*3.5:espessura;lctx.lineCap='round';lctx.lineJoin='round';
+  lctx.shadowColor=apagando?'transparent':corGiz;lctx.shadowBlur=apagando?0:2;
+  lctx.beginPath();lctx.moveTo(a.x,a.y);lctx.lineTo(b.x,b.y);lctx.stroke();
+}
+lcv.addEventListener('pointerdown',e=>{if(lousaFinal)return;desenhando=true;lcv.setPointerCapture(e.pointerId);guardar();lp=pt(e,lcv);giz(lp,{x:lp.x+.1,y:lp.y+.1});});
+lcv.addEventListener('pointermove',e=>{if(!desenhando)return;const p=pt(e,lcv);giz(lp,p);lp=p;});
+['pointerup','pointercancel'].forEach(ev=>lcv.addEventListener(ev,()=>desenhando=false));
+function lousaVazia(){try{const d=lctx.getImageData(0,0,lcv.width,lcv.height).data;for(let i=3;i<d.length;i+=64)if(d[i]>0)return false;return true;}catch(e){return false;}}
+function fotoLousa(){const w=320,h=Math.round(w*lcv.height/lcv.width);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#2c5a48';x.fillRect(0,0,w,h);x.drawImage(lcv,0,0,w,h);return c.toDataURL('image/jpeg',.75);}
+function prontoLousa(){
+  if(lousaVazia()){quadro.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return;}
+  lousaFinal=true;registro[pos]={tipo:'img',valor:fotoLousa(),ok:false};
+  resultado(lousaRes,false,'',`<button class="bt branco" onclick="limparLousa()">✏️ Tentar de novo</button>`);
+  lousaRes.classList.add('ativo');
+}
+function marcarCerto(b){
+  if(registro[pos])registro[pos].ok=true;
+  if(!pontuados[pos]){pontuados[pos]=1;pontos++;placar.textContent='⭐ '+pontos;}
+  somAcerto();confete();b.textContent='⭐ Muito bem!';b.disabled=true;
+}
+
+/* =====================================================================
+   SONS E VOZ
+   ===================================================================== */
+let AC=null,ruido=null,ganho=null,somLigado=true;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function somRaspa(ligar,forca=.5){
+  if(!somLigado||!audio())return;
+  if(!ruido){const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ruido=AC.createBufferSource();ruido.buffer=buf;ruido.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=.8;
+    ganho=AC.createGain();ganho.gain.value=0;ruido.connect(f);f.connect(ganho);ganho.connect(AC.destination);ruido.start();}
+  ganho.gain.cancelScheduledValues(AC.currentTime);ganho.gain.setTargetAtTime(ligar?.05+.18*forca:0,AC.currentTime,ligar?.02:.06);
+}
+function trocarSom(){somLigado=!somLigado;btSom.textContent=(somLigado?'🔈':'🔇')+' Som da raspagem: '+(somLigado?'ligado':'desligado');if(!somLigado&&ganho)ganho.gain.value=0;}
+function nota(freq,t0,dur,tipo='sine',vol=.2){if(!audio())return;const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(vol,AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.05);}
+function plim(){nota(880,0,.25);nota(1320,.08,.3);}
+function somAcerto(){[523,659,784,1047].forEach((f,i)=>nota(f,i*.1,.35,'triangle',.22));}
+function somErro(){nota(220,0,.3,'square',.08);nota(180,.15,.35,'square',.08);}
+function somTecla(){nota(660,0,.06,'sine',.08);}
+let vozes=[],vozLigada=true;
+if('speechSynthesis' in window){vozes=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>vozes=speechSynthesis.getVoices();}
+function trocarVoz(){vozLigada=!vozLigada;btVoz.textContent='🗣️ Voz: '+(vozLigada?'ligada':'desligada');if(!vozLigada&&'speechSynthesis' in window)speechSynthesis.cancel();}
+let falaTimer=null;
+function falarDepois(t,ms){clearTimeout(falaTimer);falaTimer=setTimeout(()=>falar(t),ms);}
+function pararFala(){clearTimeout(falaTimer);if('speechSynthesis' in window)speechSynthesis.cancel();}
+function falar(t,manual){
+  if(!('speechSynthesis' in window)||!t)return;
+  if(!manual&&!vozLigada)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/×/g,' vezes ').replace(/÷/g,' dividido por '));u.lang='pt-BR';u.rate=.85;u.pitch=1.1;
+  const v=vozes.find(v=>v.lang==='pt-BR')||vozes.find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   CONFETE
+   ===================================================================== */
+const cf=document.getElementById('confete'),cx=cf.getContext('2d');let pecas=[],animando=false;
+function confete(n=140){
+  cf.width=innerWidth;cf.height=innerHeight;const cores=['#ff5d8f','#ffc93c','#22c55e','#2f6fe4','#8b5cf6','#ff8a3d'];
+  for(let i=0;i<n;i++)pecas.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*16-6,r:Math.random()*8+5,c:cores[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3});
+  if(!animando){animando=true;requestAnimationFrame(passo);}
+}
+function passo(){
+  cx.clearRect(0,0,cf.width,cf.height);
+  pecas.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});
+  pecas=pecas.filter(p=>p.y<cf.height+30);
+  if(pecas.length)requestAnimationFrame(passo);else{animando=false;cx.clearRect(0,0,cf.width,cf.height);}
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(jogo.classList.contains('ativa')){ajustarTexto();if(!revelado)novaRaspa();}
+  if(mLousa.classList.contains('ativa')){let img=null;try{img=lctx.getImageData(0,0,lcv.width,lcv.height);}catch(e){}tamanhoLousa();if(img)lctx.putImageData(img,0,0);}},150);});
+document.fonts&&document.fonts.ready.then(()=>{if(jogo.classList.contains('ativa'))ajustarTexto();});
+</script>
+</body>
+</html>
